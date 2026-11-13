@@ -497,3 +497,4 @@ infinite-debate-mac/
 - **Generative agents / MemGPT-style tiered memory**: working, episodic and semantic tiers, reflection, retention-weighted retrieval.
 - **DRY sampler** (text-generation-webui / llama.cpp): sequence-repetition penalty.
 - **Kokoro-82M** (hexgrad): TTS. **MLX / mlx-lm / mlx-audio** (Apple): inference.
+- https://arxiv.org/abs/2305.19118
