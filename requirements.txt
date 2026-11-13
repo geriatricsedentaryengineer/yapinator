@@ -1,0 +1,21 @@
+# macOS 14+ on Apple silicon (M1–M5), Python 3.10–3.12, native arm64 Python (not Rosetta).
+# --- LLM (in-process, Metal) ---
+mlx>=0.29
+mlx-lm>=0.28
+# --- TTS: Kokoro-82M on MLX (also needs: brew install espeak-ng) ---
+mlx-audio>=0.2.5
+misaki[en]>=0.9.4
+soundfile>=0.12
+sounddevice>=0.4.6        # CoreAudio playback
+# --- memory / grounding ---
+sentence-transformers>=3.0
+numpy>=1.26
+rapidfuzz>=3.6
+httpx>=0.27               # --backend http (vllm-metal / mlx_lm.server)
+# --- optional API for the TypeScript client (--serve) ---
+fastapi>=0.110
+uvicorn[standard]>=0.29
+websockets>=12              # WebSocket support for the web UI (--serve)
+pydantic>=2.5
+# --- optional: --tts-backend torch (PyTorch MPS) ---
+# kokoro>=0.9.4
