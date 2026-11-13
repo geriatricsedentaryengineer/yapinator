@@ -498,3 +498,4 @@ infinite-debate-mac/
 - **DRY sampler** (text-generation-webui / llama.cpp): sequence-repetition penalty.
 - **Kokoro-82M** (hexgrad): TTS. **MLX / mlx-lm / mlx-audio** (Apple): inference.
 - https://arxiv.org/abs/2305.19118
+- https://www.kaggle.com/code/nihilisticneuralnet/yapening-kaggle
