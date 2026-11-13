@@ -49,6 +49,21 @@ You can watch in the terminal or in the **web Chamber**, a browser view of an Ox
 
 ## Installation
 
+```
+uv venv               
+source .venv/bin/activate
+uv pip install -r requirements.txt
+
+
+deactivate            
+rm -rf .venv
+/opt/homebrew/bin/python3.12 -m venv .venv
+source .venv/bin/activate
+./scripts/setup_mac.sh
+
+python main.py --preset fast --topic "would you go back in time and kill hitler??"          
+```
+
 ### One-step setup (recommended)
 
 ```bash
