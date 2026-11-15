@@ -1,49 +1,9 @@
 # Infinite Debate — Apple silicon edition
 
-Two AI debaters argue a motion **forever**, in the spirit of [The Infinite Conversation](https://jamez.it/project/the-infinite-conversation/). A moderator chairs the debate, a tiered memory keeps every argument traceable to the transcript, Wikipedia keeps the facts honest, and Kokoro gives each speaker a voice. Everything runs locally on your Mac's GPU through **MLX**, with no cloud LLM and no API keys.
+Two AI debaters argue a motion **forever**, in the spirit of [The Infinite Conversation](https://jamez.it/project/the-infinite-conversation/). Everything runs locally on your Mac's GPU through **MLX**, with no cloud LLM and no API keys.
+You can interrupt at any point to ask a debater a question, steer the moderator, or change the LLM's settings while it runs.
+The debate starts and never ends on its own. Phases rotate through *opening → clash → cross-examination → steelman → crystallize*, and the Chair moves to the next sub-question when the debate on the current one is exhausted.
 
-You can watch in the terminal or in the **web Chamber**, a browser view of an Oxford Union-style debating chamber with talking avatars. You can interrupt at any point to ask a debater a question, steer the moderator, or change the LLM's settings while it runs.
-
-```
-┌──────────── The Chamber (http://127.0.0.1:8765) ────────────┐
-│                  [ Moderator · blue ]                       │
-│   [ Ada · green ]       ⟨ despatch box ⟩     [ Basil · red ] │
-│     Proposition          AYES 2 · NOES 1        Opposition   │
-│                 audience · amber questioner                 │
-└──────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Contents
-
-1. [Requirements](#requirements)
-2. [Installation](#installation)
-3. [Running](#running)
-4. [The web Chamber](#the-web-chamber)
-5. [Terminal commands](#terminal-commands)
-6. [Command-line options](#command-line-options)
-7. [Features and capabilities](#features-and-capabilities)
-8. [Architecture](#architecture)
-9. [Model presets and performance](#model-presets-and-performance)
-10. [APIs: REST, WebSocket, TypeScript client](#apis-rest-websocket-typescript-client)
-11. [Files and data](#files-and-data)
-12. [Troubleshooting](#troubleshooting)
-13. [Research behind it](#research-behind-it)
-
----
-
-## Requirements
-
-| | |
-|---|---|
-| **Mac** | Apple silicon (M1–M5). Tuned for an M5 Pro. |
-| **macOS** | 14 (Sonoma) or newer |
-| **Memory** | 16 GB minimum (with the `fast` or `tiny` preset), 24 GB+ recommended (`balanced`), 32 GB+ for `quality` |
-| **Disk** | about 6–12 GB for models, depending on the preset |
-| **Python** | 3.10–3.12, **native arm64**, not Rosetta (`python3 -c "import platform; print(platform.machine())"` must print `arm64`) |
-| **Homebrew** | for `espeak-ng` (Kokoro's pronunciation fallback) and `portaudio` (speaker output) |
-| **Internet** | for the first model download, and for Wikipedia fact grounding while debating. Use `--no-wiki` to run fully offline after setup. |
 
 ---
 
@@ -63,40 +23,6 @@ source .venv/bin/activate
 
 python main.py --preset fast --topic "would you go back in time and kill hitler??"          
 ```
-
-### One-step setup (recommended)
-
-```bash
-unzip infinite-debate-mac.zip && cd infinite-debate-mac
-chmod +x scripts/*.sh
-./scripts/setup_mac.sh                 # balanced preset (Qwen3-8B-4bit + Qwen3-4B-4bit)
-# PRESET=fast ./scripts/setup_mac.sh   # 16 GB Macs: Qwen3-4B + Qwen3-1.7B
-```
-
-The script:
-1. checks for macOS on arm64 and Homebrew;
-2. runs `brew install espeak-ng portaudio` if they're missing;
-3. creates `.venv` and installs `requirements.txt`;
-4. pre-downloads the preset's two LLMs, Kokoro-82M (MLX), the `bge-small` embedder and the NLI stance model;
-5. prints the MLX version and device, to confirm Metal is in use.
-
-### Manual setup
-
-```bash
-brew install espeak-ng portaudio
-python3 -m venv .venv && source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
-# models download automatically on first run (slower first start)
-```
-
-### Optional extras
-
-- **PyTorch TTS backend** (`--tts-backend torch`): `pip install kokoro>=0.9.4 torch`
-- **TypeScript client**: Node 18+, then `cd client-ts && npm install`
-- **vllm-metal server** (only needed when many clients share one Mac): `./scripts/serve_vllm_metal.sh`
-
----
 
 ## Running
 
@@ -148,14 +74,6 @@ python main.py --serve --host 0.0.0.0
 
 - **Ctrl+C** pauses (a barge-in), and a second Ctrl+C quits. Or type `/stop`.
 - Everything is saved continuously to `debates.sqlite`, so any session can be resumed later.
-
-### What a first run looks like
-
-1. The models load: the debater model, the utility model, the embedder, Kokoro in its own process, and the NLI model.
-2. You give a motion, in the terminal or the browser.
-3. The **Chair** turns it into a declarative resolution with definitions, assigns sides (Ada = Proposition, Basil = Opposition by default), and builds an agenda of sub-questions.
-4. A **Wikipedia fact sheet** for the real events and people involved is loaded into the debaters' reference facts.
-5. The debate starts and never ends on its own. Phases rotate through *opening → clash → cross-examination → steelman → crystallize*, and the Chair moves to the next sub-question when the debate on the current one is exhausted.
 
 ---
 
