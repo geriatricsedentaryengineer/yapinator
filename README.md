@@ -69,27 +69,6 @@ python main.py --serve --host 0.0.0.0
 
 ---
 
-## The web Chamber
-
-
-### Menu bar
-
-| Tab | What it shows / does |
-|---|---|
-| **Memory** | The L0–L3 tiers. The argument ledger per debater (claims, rebuttals, concessions, open questions by status). Overused examples, spent arguments, private strategy notes, unanswered challenges. A **recall tester** (search memory as either debater), episodic summaries, a filterable list of every record with its verbatim quote and source turn, and pipeline stats (curator, fact-checker, Wikipedia, stance, planner). |
-| **Parameters** | Per debater, plus the memory/utility model and the judge: temperature, top-p, top-k, min-p, presence and repetition penalties, max tokens, reasoning on/off, think budget, DRY multiplier/base/length, and seed. **Focused / Balanced / Creative** presets. Name, Kokoro voice, speaking rate, max words, persona. Switches for TTS, the turn planner and terminal reasoning, and the Chair's voice. Changes apply from the next turn. |
-| **Agenda** | The motion and its definitions, the current sub-question and phase, upcoming questions. Add a question, jump to the next one, swap sides, open a new motion. |
-| **Fact-checks** | A live feed of Wikipedia-backed corrections, the Chair's private nudges (repetition, parroting, drift, side switches), and memory consolidations. |
-| **Stats** | Charts of time to first sentence, words and reasoning per turn for each debater; a stance track; freshness (how little each debater repeats itself). |
-| **Transcript** | The full searchable transcript, loading older history from the server, export to Markdown. |
-| **Judge** | Call the judge. Verdict scorecards (responsiveness, reasoning, honesty, novelty, delivery, out of 10) with comments and the round winner. |
-| **Sessions** | Every saved debate: resume any of them or open a new motion. |
-| **Log** | Server messages and replies to commands, quick-command chips, and a box that runs any `/command`. |
-| **Settings** | Server URL, reading speed, bubble linger, bubble text size, sentence badges, motion effects. |
-
-
----
-
 ## Terminal commands
 
 Anything typed **without** a leading `/` is a moderator note to both debaters. Ctrl+C pauses.
@@ -156,7 +135,7 @@ Anything typed **without** a leading `/` is a moderator note to both debaters. C
 ## Files and data
 
 ```
-infinite-debate-mac/
+yapinator/
 ├── main.py                 # entry point (CLI flags above)
 ├── requirements.txt
 ├── scripts/
