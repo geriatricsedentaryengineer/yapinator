@@ -1,21 +1,14 @@
-# Infinite Debate — Apple silicon edition
+# Yapinator
 
-Two AI debaters argue a motion **forever**, in the spirit of [The Infinite Conversation](https://jamez.it/project/the-infinite-conversation/). Everything runs locally on your Mac's GPU through **MLX**, with no cloud LLM and no API keys.
+Two AI debaters argue a motion **forever**, in the spirit of [The Infinite Conversation](https://jamez.it/project/the-infinite-conversation/). Everything runs locally on Mac through **MLX**, with no cloud LLM and no API keys.
 You can interrupt at any point to ask a debater a question, steer the moderator, or change the LLM's settings while it runs.
 The debate starts and never ends on its own. Phases rotate through *opening → clash → cross-examination → steelman → crystallize*, and the Chair moves to the next sub-question when the debate on the current one is exhausted.
-
-
-
-## Demo
-
-https://github.com/user-attachments/assets/b53775a4-f8f1-42a3-a126-34dc80a350b4
-
 
 ---
 
 ## Installation
 
-```
+```bash
 uv venv               
 source .venv/bin/activate
 uv pip install -r requirements.txt
@@ -27,16 +20,9 @@ rm -rf .venv
 source .venv/bin/activate
 ./scripts/setup_mac.sh
 
-python main.py --preset fast --topic "would you go back in time and kill hitler??"          
+python main.py --preset fast --topic "would you go back in time and kill hitler??"   (see [presets](#model-presets-and-performance))       
 ```
 
-## Running
-
-Always activate the environment first:
-
-```bash
-source .venv/bin/activate
-```
 
 ### Common ways to start
 
@@ -85,23 +71,6 @@ python main.py --serve --host 0.0.0.0
 
 ## The web Chamber
 
-Start with `--serve` and open **http://127.0.0.1:8765/**. It's a single file (`web/index.html`) with no build step and no outside assets. The terminal keeps working at the same time.
-
-### The stage
-
-- **Avatars:** **Ada** in green on the Proposition bench, **Basil** in red on the Opposition bench, the **Moderator** in blue in the Chair (bow tie, glasses, wig), and the audience below, where an **amber** questioner speaks your questions. Avatars blink, nod while speaking, and a spotlight follows whoever has the floor.
-- **Moving mouths:**
-  - **Listen** on: Kokoro's audio streams to the browser and mouths follow the voice's real loudness (WebAudio analyser).
-  - **TTS** on, Listen off: mouths and text follow the server's speech timing.
-  - **TTS** off: text is typed at an adjustable reading speed and mouths move while it types.
-- **Speech bubbles:** only the current speaker's bubble is shown. It appears when their speech starts and fades out about a second after it ends (adjustable under *Settings → bubble linger*). Bubbles show the live text plus badges:
-  - *date fixed*, *quote fixed*: deterministic repairs;
-  - *bad cite*, *quote?*, *misattributed*: grounding failures;
-  - *unverified*: statistics with no source;
-  - in the footer, once the turn is spoken: time to first sentence, word count, reasoning length, a fact-check flag, and whether the debater stayed on their own side.
-- **"Thinking" dots** show in a debater's bubble while they reason and nobody else is speaking. **Reasoning** (`R`) shows their chain of thought and turn plan as a thought cloud.
-- **The Division**, on the despatch box, counts judge verdicts as Ayes (Proposition) and Noes (Opposition).
-- **Banners** announce phase changes, and pausing dims the House.
 
 ### Menu bar
 
@@ -118,24 +87,6 @@ Start with `--serve` and open **http://127.0.0.1:8765/**. It's a single file (`w
 | **Log** | Server messages and replies to commands, quick-command chips, and a box that runs any `/command`. |
 | **Settings** | Server URL, reading speed, bubble linger, bubble text size, sentence badges, motion effects. |
 
-### Dock and shortcuts
-
-The bottom bar has **Pause/Resume**, **Next question**, **Judge**, **Swap**, **TTS**, **Listen**, **Reasoning** and **Fullscreen**. The input box sends:
-
-- a **Moderator note** to both debaters,
-- **Ask Ada / Ask Basil**: an audience question that the debater answers next, interrupting whatever was queued,
-- any **`/command`**.
-
-| Key | Action |
-|---|---|
-| `Space` | pause / resume |
-| `/` | focus the input |
-| `M` / `P` | open Memory / Parameters |
-| `L` | toggle Listen (browser audio) |
-| `R` | toggle reasoning thought clouds |
-| `Esc` | close panels |
-
-To open the page from another machine, use `index.html?server=http://<mac-ip>:8765` (start the server with `--host 0.0.0.0`), or set the server URL under Settings.
 
 ---
 
@@ -178,40 +129,6 @@ Anything typed **without** a leading `/` is a moderator note to both debaters. C
 /set both budget 384      # shorter reasoning → lower latency
 /set curator temp 0.1
 ```
-
----
-
-## Command-line options
-
-| Option | Default | Meaning |
-|---|---|---|
-| `--topic TEXT` | asked for | Debate motion |
-| `--resume ID` | — | Resume a saved session |
-| `--preset` | `balanced` | `quality` · `balanced` · `fast` · `tiny` (see [presets](#model-presets-and-performance)) |
-| `--backend` | `mlx` | `mlx` (in-process) or `http` (any OpenAI-compatible server) |
-| `--model REPO` | from preset | Override the debater model (MLX repo id) |
-| `--util-model REPO` | from preset | Override the memory/moderator model; `same` reuses the main model (saves memory) |
-| `--draft-model REPO` | — | Speculative-decoding draft, e.g. `mlx-community/Qwen3-0.6B-4bit` |
-| `--max-kv N` | — | Cap KV-cache tokens per slot (low-memory Macs) |
-| `--endpoints URL` | `http://localhost:8000/v1` | For `--backend http` |
-| `--api-key` | `EMPTY` | For `--backend http` |
-| `--db PATH` | `debates.sqlite` | Session database |
-| `--no-tts` | off | Disable text-to-speech |
-| `--tts-backend` | `mlx` | `mlx` (mlx-audio, Metal, separate process) or `torch` (PyTorch MPS) |
-| `--audio-out DIR` | — | Save every spoken sentence as WAV |
-| `--no-pacing` | off | Don't pace turns to audio length (headless) |
-| `--embed-model` | `BAAI/bge-small-en-v1.5` | Memory embedder |
-| `--embed-device` | `cpu` | Keeps the GPU free for the LLM |
-| `--show-thinking` | off | Print reasoning in the terminal |
-| `--no-wiki` | off | Offline: no Wikipedia grounding |
-| `--no-think` | off | Disable chain of thought for both debaters |
-| `--judge-every N` | `0` | Auto-judge every N rounds (0 = only `/judge`) |
-| `--name-a/--name-b` | Ada / Basil | Debater names |
-| `--voice-a/--voice-b` | `af_heart` / `bm_george` | Kokoro voices |
-| `--words N` | per profile | Max words per turn for both |
-| `--serve` | off | Start the web Chamber + REST/WebSocket API |
-| `--host` / `--port` | `127.0.0.1` / `8765` | Server address |
-| `-v, --verbose` | off | Debug logging |
 
 ---
 
@@ -308,70 +225,6 @@ Hot context is kept separate from persistent storage, and every record links bac
           Memory system: L0 working · L1 episodic · L2 semantic · private notes · L3 SQLite/FTS5/vectors
 ```
 
-**Why MLX in-process, not vLLM?**
-- CUDA vLLM does not run on macOS. The Mac serving stacks (vllm-metal, vllm-mlx) add a scheduler, paged KV and an HTTP hop, which only pays off when many clients overlap.
-- A debate is one decode stream plus short background jobs. On Apple silicon a single stream is limited by memory bandwidth, so calling `mlx_lm` directly gives the lowest latency.
-- `debate/mlx_engine.py` rebuilds what matters from those stacks:
-  - **Priority queue:** debater 0 > interactive 1 > extraction, stance and fact-check 2 > summaries, reflection and agenda 3 > idle 4.
-  - **Cooperative preemption:** a debater turn interrupts a running background job between tokens.
-  - **Per-slot KV prefix caches:** the large system prompt is never prefilled twice.
-  - **Stale-job dropping:** background jobs that are no longer needed are skipped.
-  - **Decode-time samplers:** DRY (word-start tokens only) and a presence penalty over generated tokens.
-  - **Optional speculative decoding.**
-- **Bounded memory lag:** a debater waits briefly (at most 30 s) if memory falls more than 2 turns behind, so the speaker never works from stale memory.
-
----
-
-## Model presets and performance
-
-| Preset | Debaters (main) | Memory / moderator (util) | Unified memory |
-|---|---|---|---|
-| `quality` | Qwen3-8B-8bit | Qwen3-4B-4bit | ≥ 32 GB |
-| **`balanced`** (default) | Qwen3-8B-4bit | Qwen3-4B-4bit | ≥ 24 GB |
-| `fast` | Qwen3-4B-4bit | Qwen3-1.7B-4bit | ≥ 16 GB |
-| `tiny` | Qwen3-1.7B-4bit | Qwen3-0.6B-4bit | 16 GB / on battery |
-
-**Rules of thumb:**
-- Decode speed is roughly memory bandwidth divided by the size of the weights, so halving the debater model roughly doubles its speed.
-- With TTS on, the next turn is generated while the current one plays. You mostly feel latency on the first turn and after barge-ins.
-- `/status` prints live prefill and decode speeds, time to first token, and cached prompt tokens.
-
-**Ways to reduce latency:**
-- `--preset fast`
-- `/set both budget 384`
-- `--draft-model mlx-community/Qwen3-0.6B-4bit`
-- `--util-model same`, on tight memory
-- `--max-kv 8192`, on 16 GB Macs
-
----
-
-## APIs: REST, WebSocket, TypeScript client
-
-With `--serve`:
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /` | The web Chamber |
-| `GET /api/state` | Snapshot: resolution, phase, question, round, debaters and their parameters, paused, TTS, `awaiting_topic` |
-| `GET /api/transcript?limit=N` | Recent turns |
-| `GET /api/memory` | Tiers, records, summaries, scoreboard, notes, challenges, spent arguments, overused examples, pipeline stats |
-| `GET /api/params` | All sampling parameters and pipeline switches |
-| `GET /api/agenda` | Resolution, definitions, current question, phase, pending questions |
-| `GET /api/recall?q=…&viewer=A` | Memory retrieval as a debater |
-| `GET /api/sessions` · `GET /api/export` | Saved sessions · Markdown transcript |
-| `POST /api/command {"text": "/set A temp 0.9"}` | Any console command |
-| `POST /api/start {"topic": "…"}` or `{"resume": "<id>"}` | Supply the first motion when started without one |
-| `WS /ws` | Live events. Send `{"type":"command","text":…}`, `{"type":"start","topic":…}`, or `{"type":"subscribe","audio":true,"think":true}` |
-
-**Event types:** `hello`, `session`, `turn_start`, `sentence` (with grounding flags), `think`, `turn_end` (latency and words), `turn_cancelled`, `speaking`, `audio` (PCM16 base64), `phase`, `agenda`, `moderation`, `factcheck`, `stance`, `health`, `memory`, `summary`, `reflection`, `judge`, `system`.
-
-**TypeScript client** (`client-ts/`, an SDK plus a terminal client):
-
-```bash
-cd client-ts && npm install
-npx tsx src/cli.ts --url ws://127.0.0.1:8765/ws [--audio-dir ./audio] [--think]
-```
-
 ---
 
 ## Files and data
@@ -433,12 +286,6 @@ infinite-debate-mac/
 This project was built by running long debates, reading the logs (`/memory` output included), and fixing what went wrong. This section records the main design decisions and the failures that shaped them, so the reasons behind the code aren't lost.
 
 ### Why the main components exist
-
-#### Why MLX in-process, not vLLM
-- **First attempt:** the CUDA edition serves Qwen with vLLM (two data-parallel replicas on 2×T4). vLLM's CUDA build does not run on macOS.
-- **Mac alternatives considered:** vllm-metal / vllm-mlx. These add a scheduler, paged KV cache and an HTTP hop, which pay off only when many clients overlap.
-- **Why that didn't fit:** a debate is one decode stream at a time plus short background jobs. Single-stream decoding on Apple silicon is limited by memory bandwidth, so the extra layers only add latency.
-- **Decision:** call `mlx_lm` directly (`debate/mlx_engine.py`) and rebuild only what mattered: priority scheduling, preemption, per-slot KV prefix caches, speculative decoding. vllm-metal remains available through `--backend http` for multi-client setups.
 
 #### Why Wikipedia for fact grounding
 - **The problem:** small local models (4–8B) confidently invented historical facts. Logs showed "the 1938 Reichstag fire" (it was 1933), wrong treaty years, and organisations that never existed. The model's own knowledge was the source of the problem, so it could not be the fix.
@@ -546,6 +393,13 @@ This project was built by running long debates, reading the logs (`/memory` outp
 - **"memory is lagging" in the first few turns** is expected. The fact sheet and model warm-up overlap the first exchanges.
 - **Qwen3 sometimes tones down `--spicy` humour.** That's the model's own tuning, not a bug; a higher temperature helps.
 
+
+---
+
+## Demo
+
+https://github.com/user-attachments/assets/b53775a4-f8f1-42a3-a126-34dc80a350b4
+
 ---
 
 ## Research behind it
@@ -558,5 +412,4 @@ This project was built by running long debates, reading the logs (`/memory` outp
 - **Generative agents / MemGPT-style tiered memory**: working, episodic and semantic tiers, reflection, retention-weighted retrieval.
 - **DRY sampler** (text-generation-webui / llama.cpp): sequence-repetition penalty.
 - **Kokoro-82M** (hexgrad): TTS. **MLX / mlx-lm / mlx-audio** (Apple): inference.
-- https://arxiv.org/abs/2305.19118
-- https://www.kaggle.com/code/nihilisticneuralnet/yapening-kaggle
+- **Run on Kaggle**: [link](https://www.kaggle.com/code/nihilisticneuralnet/yapening-kaggle)
