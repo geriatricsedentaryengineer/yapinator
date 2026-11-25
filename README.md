@@ -1,8 +1,8 @@
 # Yapinator
 
-Two AI debaters argue a motion **forever**, in the spirit of [The Infinite Conversation](https://jamez.it/project/the-infinite-conversation/). Everything runs locally on Mac through **MLX**, with no cloud LLM and no API keys.
+Two AI debaters argue a motion **forever**, in the spirit of [The Infinite Conversation](https://jamez.it/project/the-infinite-conversation/). Everything runs locally on Mac, with no cloud LLM and no API keys.
 You can interrupt at any point to ask a debater a question, steer the moderator, or change the LLM's settings while it runs.
-The debate starts and never ends on its own. Phases rotate through *opening → clash → cross-examination → steelman → crystallize*, and the Chair moves to the next sub-question when the debate on the current one is exhausted.
+The debate starts and never ends on its own. 
 
 ---
 
