@@ -5,6 +5,12 @@ You can interrupt at any point to ask a debater a question, steer the moderator,
 The debate starts and never ends on its own. Phases rotate through *opening → clash → cross-examination → steelman → crystallize*, and the Chair moves to the next sub-question when the debate on the current one is exhausted.
 
 
+
+## Demo
+
+https://github.com/user-attachments/assets/b53775a4-f8f1-42a3-a126-34dc80a350b4
+
+
 ---
 
 ## Installation
