@@ -1,3 +1,40 @@
+# Features and capabilities
+
+### Tiered, cognitively-inspired memory
+Hot context is kept separate from persistent storage, and every record links back to the exact words in the transcript, so memory cannot hallucinate.
+
+| Tier | Holds | Notes |
+|---|---|---|
+| **L0 working** | The last few turns, verbatim | Bounded window; older turns become condensed points |
+| **L1 episodic** | Recursive summaries with turn citations | Uncited sentences are dropped; citations are added automatically when obvious |
+| **L2 semantic** | Argument graph: claims, evidence, rebuttals, concessions, questions, each with a status (open, contested, conceded, answered, lapsed) | Each record stores the speaker's **exact quote**, repaired to an exact span or rejected |
+| **Private** | Each debater's strategy notes | Never shown to the opponent |
+| **L3 store** | SQLite (WAL) + FTS5 + `bge-small` vectors | Survives restarts; any session resumes |
+
+**Retrieval:**
+- hybrid BM25 + dense search merged with reciprocal-rank fusion;
+- re-scored by recency, importance and an Ebbinghaus-style retention curve;
+- MMR keeps results diverse, and retrieval **abstains** when nothing is relevant.
+
+**Anti-repetition memory:**
+- arguments are clustered into families, and an argument used in two or more turns goes on a *spent* list;
+- examples used in most recent turns by both sides are *retired*;
+- challenges that go unanswered for too long *lapse*.
+
+### Fact grounding (Wikipedia)
+- **Fact sheet.** At session start, summaries of the real events and people the motion invokes go into the debaters' prompts.
+- **Deterministic date repair** ("the 1938 Reichstag fire" becomes 1933, before it is spoken), including possessives and coreference.
+- **Claim verification** in the style of SAFE / FActScore:
+  1. atomic claims are extracted (including facts presupposed inside hypotheticals; predictions and questions are skipped);
+  2. each claim is searched on Wikipedia;
+  3. it is judged against the retrieved text only;
+  4. a "contradicted" verdict also needs an NLI contradiction check.
+- **"No record found"** is only flagged after the named entity itself has been searched for.
+- A circuit breaker, concurrency limits, retries, and a year-exact verdict cache. Lookups run on the CPU and network, never the GPU.
+
+
+---
+
 # Design history: what was tried, what broke, and how it was fixed
 
 This project was built by running long debates, reading the logs (`/memory` output included), and fixing what went wrong. This section records the main design decisions and the failures that shaped them, so the reasons behind the code aren't lost.
