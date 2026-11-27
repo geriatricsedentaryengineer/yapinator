@@ -1,6 +1,6 @@
 # Yapinator
 
-Two AI debaters argue a motion **forever**, in the spirit of [The Infinite Conversation](https://jamez.it/project/the-infinite-conversation/). Everything runs locally on Mac, with no cloud LLM and no API keys.
+Two AI agents in an endless debate, in the spirit of [The Infinite Conversation](https://jamez.it/project/the-infinite-conversation/). Everything runs locally on Mac, with no cloud LLM and no API keys.
 You can interrupt at any point to ask a debater a question, steer the moderator, or change the LLM's settings while it runs.
 The debate starts and never ends on its own. 
 
